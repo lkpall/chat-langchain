@@ -1,59 +1,77 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.10.
+Frontend da aplicação construído com [Angular](https://angular.dev/) 21.
 
-## Development server
+## Estrutura
 
-To start a local development server, run:
-
-```bash
-ng serve
+```
+src/app/
+├── app.ts                    # componente raiz com navegação
+├── app.html
+├── app.scss
+├── app.routes.ts             # rotas: / e /chat
+├── app.routes.server.ts      # renderização client-side
+├── app.config.ts             # configuração da aplicação
+├── indicators.service.ts     # serviço de consumo dos indicadores
+├── home/                     # página inicial (dashboard)
+│   ├── home.ts
+│   ├── home.html
+│   └── home.scss
+└── chat/                     # página de chat
+    ├── chat.ts
+    ├── chat.html
+    └── chat.scss
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Dependências principais
 
-## Code scaffolding
+- `@angular/core` 21
+- `@angular/common/http`
+- `@angular/router`
+- `@angular/forms`
+- `@angular/ssr`
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Como executar
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Instale as dependências (se ainda não estiverem instaladas):
 
 ```bash
-ng build
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Inicie o servidor de desenvolvimento:
 
 ```bash
-ng test
+npm start
 ```
 
-## Running end-to-end tests
+Acesse `http://localhost:4200`.
 
-For end-to-end (e2e) testing, run:
+## Rotas
+
+| Rota   | Componente | Descrição                                  |
+|--------|------------|--------------------------------------------|
+| `/`    | `Home`     | Dashboard com indicadores consumidos da API |
+| `/chat`| `Chat`     | Interface de chat com streaming de respostas |
+
+## Build
 
 ```bash
-ng e2e
+npm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Os artefatos serão gerados em `dist/frontend`.
 
-## Additional Resources
+## Testes
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm test
+```
+
+## Integração com o backend
+
+O frontend espera que o backend esteja rodando em `http://localhost:8000`. Certifique-se de iniciar o backend antes de acessar as páginas que consomem a API.
+
+## Renderização
+
+As rotas estão configuradas com `RenderMode.Client` para evitar problemas de SSR/prerender com requisições HTTP ao vivo e com streaming de mensagens.
