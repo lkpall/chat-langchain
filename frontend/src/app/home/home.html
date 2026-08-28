@@ -1,0 +1,70 @@
+<main class="page">
+  <header class="header">
+    <h1>Indicadores</h1>
+    <p>Visão geral do agente de chat</p>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  } @else if (!indicators()) {
+    <p class="loading">Carregando indicadores…</p>
+  } @else {
+    @let data = indicators()!;
+
+    <section class="group">
+      <h2>Uso</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="value">{{ data.usage.total_conversations | number }}</span>
+          <span class="label">Conversas</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ data.usage.total_messages | number }}</span>
+          <span class="label">Mensagens</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ data.usage.avg_response_time_ms | number }} ms</span>
+          <span class="label">Tempo médio de resposta</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ data.usage.tokens_used | number }}</span>
+          <span class="label">Tokens consumidos</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Tempo real</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="value">{{ data.realtime.stream_requests | number }}</span>
+          <span class="label">Chamadas ao stream</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ data.realtime.lines_streamed | number }}</span>
+          <span class="label">Linhas enviadas</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Sistema</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="value status">{{ data.system.status }}</span>
+          <span class="label">Status</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ formatUptime(data.system.uptime_seconds) }}</span>
+          <span class="label">Uptime</span>
+        </article>
+        <article class="card">
+          <span class="value">{{ data.system.model }}</span>
+          <span class="label">Modelo</span>
+        </article>
+      </div>
+    </section>
+
+    <a class="cta" routerLink="/chat">Abrir chat</a>
+  }
+</main>

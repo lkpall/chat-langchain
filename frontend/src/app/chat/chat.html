@@ -1,0 +1,32 @@
+<main class="page">
+  <header class="header">
+    <h1>Chat</h1>
+    <p>Converse com o agente</p>
+  </header>
+
+  <section class="messages" aria-live="polite">
+    @if (messages().length === 0) {
+      <p class="empty">Nenhuma mensagem ainda. Mande a primeira!</p>
+    }
+    @for (message of messages(); track $index) {
+      <div class="bubble" [class.user]="message.author === 'user'" [class.agent]="message.author === 'agent'">
+        {{ message.text }}
+      </div>
+    }
+    @if (streaming()) {
+      <div class="bubble agent typing">…</div>
+    }
+  </section>
+
+  <form class="composer" (ngSubmit)="send()">
+    <input
+      type="text"
+      name="message"
+      [(ngModel)]="input"
+      placeholder="Digite sua mensagem…"
+      autocomplete="off"
+      [disabled]="streaming()"
+    />
+    <button type="submit" [disabled]="streaming() || !input.trim()">Enviar</button>
+  </form>
+</main>
