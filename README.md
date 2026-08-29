@@ -37,6 +37,8 @@ Endpoints principais:
 
 - `GET /api/indicators` — métricas de uso, tempo real e status do sistema.
 - `GET /api/stream` — stream de mensagens do agente.
+- `POST /api/users` — cadastro de usuário em memória.
+- `POST /api/login` — valida credenciais contra os cadastros em memória (sem autenticação neste PR).
 
 ### 2. Frontend
 

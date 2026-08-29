@@ -4,10 +4,23 @@ Backend da aplicação construído com [FastAPI](https://fastapi.tiangolo.com/) 
 
 ## Estrutura
 
-- `main.py` — aplicação FastAPI com endpoints `/api/indicators` e `/api/stream`.
-- `first_agent.py` — exemplo isolado de agente LangChain.
-- `pyproject.toml` — dependências do projeto.
-- `uv.lock` — lockfile de dependências.
+```
+backend/
+├── main.py                # entrypoint: cria a app e inclui os routers
+├── app/
+│   ├── state.py           # estado compartilhado (contadores, uptime)
+│   ├── models/
+│   │   └── users.py       # schemas Pydantic e dataclass de usuário
+│   └── routers/
+│       ├── indicators.py  # GET /api/indicators
+│       ├── stream.py      # GET /api/stream
+│       └── users.py       # POST /api/users, POST /api/login
+├── tests/                 # testes unitários (pytest)
+│   └── test_users.py      # cadastro e login de usuários
+├── first_agent.py         # exemplo isolado de agente LangChain
+├── pyproject.toml         # dependências do projeto
+└── uv.lock                # lockfile de dependências
+```
 
 ## Dependências principais
 
@@ -22,6 +35,16 @@ uv run fastapi dev main.py
 ```
 
 A aplicação será iniciada em `http://localhost:8000`.
+
+## Testes
+
+Os testes unitários usam pytest (instalado como dependência de desenvolvimento):
+
+```bash
+uv run pytest
+```
+
+Cobrem os endpoints de usuários: cadastro (sucesso, e-mail duplicado, validações) e login (sucesso, credenciais inválidas).
 
 ## Endpoints
 
@@ -56,6 +79,37 @@ Retorna indicadores agrupados em três categorias:
 ### `GET /api/stream`
 
 Retorna a mensagem do agente como um stream de texto, enviando uma linha a cada segundo. Incrementa os contadores `stream_requests` e `lines_streamed` expostos em `/api/indicators`.
+
+### `POST /api/users`
+
+Cadastra um usuário em memória (os dados se perdem ao reiniciar o servidor). Sem autenticação neste momento — isso ficará para um PR futuro.
+
+Mínimo aceito:
+
+```json
+{
+  "name": "Fulano da Silva",
+  "email": "fulano@example.com",
+  "password": "senha123"
+}
+```
+
+- `name` — mínimo de 2 caracteres.
+- `email` — deve ser um e-mail válido (salvo em minúsculas).
+- `password` — mínimo de 6 caracteres.
+
+Retorna `201` com o usuário (`name` e `email`, nunca a senha). Se o e-mail já estiver cadastrado, retorna `409`.
+
+### `POST /api/login`
+
+Valida e-mail + senha contra os cadastros em memória. Retorna `200` com o usuário (`name` e `email`). Credenciais inválidas retornam `401`.
+
+```json
+{
+  "email": "fulano@example.com",
+  "password": "senha123"
+}
+```
 
 ## CORS
 

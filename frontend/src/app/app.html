@@ -4,6 +4,23 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Início</a>
     <a routerLink="/chat" routerLinkActive="active">Chat</a>
   </div>
+
+  <div class="user-area">
+    @if (userService.loggedIn()) {
+      <div class="account" (click)="$event.stopPropagation()">
+        <button class="avatar" (click)="toggleMenu()" title="Conta">{{ initials() }}</button>
+        @if (menuOpen()) {
+          <div class="menu">
+            <span class="menu-name">{{ userService.currentUser()?.name }}</span>
+            <span class="menu-email">{{ userService.currentUser()?.email }}</span>
+            <button class="menu-logout" (click)="logout()">Sair</button>
+          </div>
+        }
+      </div>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Entrar</a>
+    }
+  </div>
 </nav>
 
 <router-outlet />
