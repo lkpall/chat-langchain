@@ -9,7 +9,7 @@ EMAIL_PATTERN = r"[^@\s]+@[^@\s]+\.[^@\s]+"
 class UserRecord:
     name: str
     email: str
-    password: str
+    password_hash: str
 
 
 class UserCreate(BaseModel):

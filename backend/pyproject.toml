@@ -5,7 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "bcrypt>=5.0.0",
     "fastapi[standard]>=0.136.1",
+    "itsdangerous>=2.2.0",
     "langchain>=1.2.18",
     "langchain-openai>=1.2.1",
 ]

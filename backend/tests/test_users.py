@@ -1,13 +1,16 @@
+import bcrypt
 import pytest
 from fastapi.testclient import TestClient
 
 from app.routers import users
+from app.state import state
 from main import app
 
 
 @pytest.fixture(autouse=True)
 def clear_users():
     users.users.clear()
+    state.sessions.clear()
 
 
 client = TestClient(app)
@@ -59,6 +62,16 @@ class TestRegister:
 
         assert response.status_code == 422
 
+    def test_stores_password_as_hash_not_plaintext(self):
+        client.post("/api/users", json=VALID_USER)
+
+        record = users.users["matheus@example.com"]
+
+        assert record.password_hash != VALID_USER["password"]
+        assert bcrypt.checkpw(
+            VALID_USER["password"].encode(), record.password_hash.encode()
+        )
+
 
 class TestLogin:
     def register(self):
@@ -74,6 +87,7 @@ class TestLogin:
 
         assert response.status_code == 200
         assert response.json() == {"name": "Matheus", "email": "matheus@example.com"}
+        assert users.SESSION_COOKIE_NAME in response.cookies
 
     def test_login_is_case_insensitive_for_email(self):
         self.register()
@@ -108,3 +122,41 @@ class TestLogin:
         response = client.post("/api/login", json={"email": "matheus@example.com"})
 
         assert response.status_code == 422
+
+
+class TestSession:
+    def register_and_login(self) -> TestClient:
+        session_client = TestClient(app)
+        session_client.post("/api/users", json=VALID_USER)
+        session_client.post(
+            "/api/login",
+            json={"email": "matheus@example.com", "password": "senha123"},
+        )
+        return session_client
+
+    def test_me_returns_current_user_when_logged_in(self):
+        session_client = self.register_and_login()
+
+        response = session_client.get("/api/me")
+
+        assert response.status_code == 200
+        assert response.json() == {"name": "Matheus", "email": "matheus@example.com"}
+
+    def test_me_rejects_request_without_session(self):
+        response = client.get("/api/me")
+
+        assert response.status_code == 401
+
+    def test_logout_invalidates_session(self):
+        session_client = self.register_and_login()
+
+        logout_response = session_client.post("/api/logout")
+        me_response = session_client.get("/api/me")
+
+        assert logout_response.status_code == 204
+        assert me_response.status_code == 401
+
+    def test_logout_without_session_is_a_no_op(self):
+        response = client.post("/api/logout")
+
+        assert response.status_code == 204
